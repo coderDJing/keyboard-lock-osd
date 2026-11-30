@@ -1287,7 +1287,15 @@ fn position_osd_on_monitor(
         }
     };
 
-    window.set_position(tauri::Position::Physical(tauri::PhysicalPosition { x, y }))
+    window.set_position(tauri::PhysicalPosition::new(x, y))?;
+
+    // 先移到目标屏幕，让系统处理 DPI 变化，再校正可能被缩小的客户区。
+    let size = tauri::PhysicalSize::new(width as u32, height as u32);
+    if window.inner_size()? != size {
+        window.set_size(size)?;
+    }
+
+    Ok(())
 }
 
 
